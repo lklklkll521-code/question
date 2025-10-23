@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="mn">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minii Hamgiin Sain Naiz 💕</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #ffe6f0, #fffafc);
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+      margin: 0;
+    }
+
+    #chat-container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      text-align: center;
+      color: #ff66a3;
+      margin-bottom: 15px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 26px;
+    }
+
+    #messages {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ffcce0;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: #fff0f7;
+      font-family: 'Comic Neue', cursive;
+      flex-grow: 1;
+    }
+
+    .message {
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 14px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background: #d8eaff;
+      color: #004085;
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .bot {
+      background: #ffe0f0;
+      color: #b30059;
+      margin-right: auto;
+    }
+
+    #input-container {
+      display: flex;
+      gap: 8px;
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid #ffb6c1;
+      font-family: 'Comic Neue', cursive;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #send-btn {
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(45deg, #ff66a3, #ff3385);
+      color: white;
+      font-family: 'Dancing Script', cursive;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #send-btn:hover {
+      background: linear-gradient(45deg, #ff3385, #ff66a3);
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 480px) {
+      #chat-container {
+        padding: 15px;
+      }
+
+      #messages {
+        height: 250px;
+      }
+
+      #user-input,
+      #send-btn {
+        font-size: 14px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="chat-container">
+    <h2>💬 Minii Sain Naiz Chatbot</h2>
+    <div id="messages"></div>
+
+    <div id="input-container">
+      <input type="text" id="user-input" placeholder="Nadtai yari 💖">
+      <button id="send-btn" onclick="sendMessage()">Ilgeeh</button>
+    </div>
+  </div>
+
+  <audio id="send-sound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_7e4a1c2829.mp3"></audio>
+  <audio id="receive-sound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_3260e506c8.mp3"></audio>
+
+  <script>
+    const messages = document.getElementById('messages');
+
+    const qa = [
+      {
+        question: "hi", answer: [
+          "hi minii huurhun naiz min 💖 unuudur ymar baina",
+          "hi namaig chatbot gedeg, unuudur ymar baiv",
+        ]
+      },
+      {
+        question: "ydarch baina", answer: [
+          "yudarj bolohgui shuu ert untaj amraad hooloo sain ideerei <3😊",
+          "haayaa ch bas uurtuu amralt ugch baigaarai 😘"
+        ]
+      },
+      {
+        question: "bi chinii huvid ymar hun be", answer: [
+          "aldaj bolohgui huniig neg 💞",
+          "erhem nandin zuil 💖",
+        ]
+      },
+      {
+        question: "bayrlalaa", answer: [
+          "zugeeree 😊",
+          "bayrlasand bayarlalaa 😘"
+        ]
+      },
+      {
+        question: "gantsaardaj baina", answer: [
+          "bi chamtai hamt baina shuu 💕",
+          "bitgii guniglaarai 😘",
+        ]
+      },
+      {
+        question: "bi her huurhun be", answer: [
+          "shuniin tengerin odnoos huurhunshd😌",
+          "hunees nuuj hairlmaar 💖",
+        ]
+      },
+      {
+        question: "namaig duugaar ilerhiil", answer: [
+          "enkhe erkhem chi dur bulaam 🎶",
+          "Shaggy feat Nona - Gunj😍",
+        ]
+      },
+      {
+        question: "uurd naizuud baina bizdee", answer: [
+          "tegelgui yahavdee🌸",
+          "uurd naiz baina amalj baina 😘",
+        ]
+      },
+      {
+        question: "chamd heleh ug baina uu", answer: [
+          "anh taniltsandaa haramsaj uzeegui ee tsaashdaa ch bas sain naizuud baiya ❤️",
+          "chamaig amjiltand hurne gedegt itgeltei baina 💖"
+        ]
+      },
+      {
+        question: "untlaa saihan amraarai", answer: [
+          "chi bas saihan amraarai goy zuud zuudleerei 💖",
+          "saihan amraarai, margaash ugluu erch huchtei ungruuguurei 😘"
+        ]
+      }
+    ];
+
+    function sendMessage() {
+      const input = document.getElementById('user-input');
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      document.getElementById('send-sound').play();
+      appendMessage(userText, 'user');
+      input.value = '';
+
+      const botReply = getBotReply(userText);
+      setTimeout(() => {
+        document.getElementById('receive-sound').play();
+        appendTypingEffect(botReply);
+      }, 700);
+    }
+
+    function appendMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + sender;
+      msgDiv.textContent = text;
+      messages.appendChild(msgDiv);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function appendTypingEffect(text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message bot';
+      messages.appendChild(msgDiv);
+
+      let i = 0;
+      const interval = setInterval(() => {
+        msgDiv.textContent += text.charAt(i);
+        i++;
+        messages.scrollTop = messages.scrollHeight;
+        if (i >= text.length) clearInterval(interval);
+      }, 40);
+    }
+
+    function getBotReply(userText) {
+      const lowerText = userText.toLowerCase().trim();
+      for (let i = 0; i < qa.length; i++) {
+        const question = qa[i].question.toLowerCase().trim();
+        if (lowerText === question) {  // яг таарсан үг
+          const answers = Array.isArray(qa[i].answer) ? qa[i].answer : [qa[i].answer];
+          return answers[Math.floor(Math.random() * answers.length)];
+        }
+      }
+
+      // Хэрэв таарахгүй бол default reply
+      const defaultReplies = [
+        "Хөөе 😄 наиз минь, үүнийг арай дэлгэрүүлээд асуух уу? 💕",
+        "😌 chataa dahij shalgaad bicheerei",
+      ];
+      return defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
+    }
+
+    document.getElementById('user-input').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+
+</body>
+
+</html>
